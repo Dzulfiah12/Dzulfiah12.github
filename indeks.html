@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Toko Herbal — Full Demo (Single File)</title>
+<style>
+  :root{
+    --maroon:#8b0000;
+    --wet-gray:#eef0f1;
+    --text:#222;
+    --white:#fff;
+    --muted:#666;
+    --success:#1f8a4a;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter, system-ui, Arial; margin:0; background:var(--wet-gray); color:var(--text)}
+  header{background:var(--maroon); color:var(--white); padding:18px 16px; text-align:center; font-weight:700}
+  .container{max-width:1100px; margin:20px auto; padding:0 16px}
+  .card{background:var(--white); border-radius:10px; padding:16px; box-shadow:0 6px 20px rgba(0,0,0,0.06); margin-bottom:16px}
+  label{display:block;margin:8px 0 4px;font-size:14px}
+  input,select,textarea,button{font-family:inherit}
+  input,select,textarea{width:100%; padding:10px; border-radius:8px; border:1px solid #d7d7d7}
+  button{padding:10px 12px;border-radius:8px;border:none;background:var(--maroon);color:var(--white);cursor:pointer}
+  button.ghost{background:transparent;border:1px solid #ddd;color:var(--text)}
+  .row{display:flex;gap:16px;align-items:flex-start}
+  .col{flex:1}
+  .col.side{width:340px;min-width:260px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px}
+  .product-card{padding:12px;border-radius:8px;border:1px solid #eee;background:#fff; display:flex; flex-direction:column; justify-content:space-between; height:100%}
+  .product-card h4{margin:6px 0 0; font-size:16px}
+  .muted{color:var(--muted); font-size:13px}
+  .tag{display:inline-block;background:#f6f6f6;padding:4px 8px;border-radius:999px;font-size:12px;margin-top:6px}
+  .search-row{display:flex; gap:8px}
+  .search-row input{flex:1}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee}
+  .admin-list .admin-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f1f1f1}
+  .small{font-size:13px;color:var(--muted)}
+  .auth-box-container{display:flex; justify-content:center; align-items:flex-start; min-height:300px}
+  .auth-box{width:100%; max-width:400px; margin:20px 0}
+  .demo-features{margin-top:16px; border-top:1px solid #eee; padding-top:16px}
+  .demo-features h4{margin:0 0 8px; border-left:3px solid var(--maroon); padding-left:8px}
+  @media (max-width:900px){ .row{flex-direction:column} .col.side{width:100%} .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} }
+</style>
+</head>
+<body>
+<header>TOKO HERBAL — Demo Lengkap (User & Admin)</header>
+<div class="container">
+
+  <div id="authContainer" class="auth-box-container">
+    <div id="authBox" class="auth-box">
+
+        <div id="loginForm" class="card">
+            <h4 style="margin:0 0 8px">Login</h4>
+            <label>Username</label>
+            <input id="login_username" autocomplete="username">
+            <label>Password</label>
+            <input id="login_password" type="password" autocomplete="current-password">
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="btnLogin">Login</button>
+              <button id="btnClearLogin" class="ghost">Clear</button>
+            </div>
+            <div class="small" style="margin-top:10px; text-align:center">
+                Belum punya akun? <a href="#" id="showRegister">Daftar di sini</a>
+            </div>
+        </div>
+
+        <div id="registerForm" class="card" style="display:none">
+            <h4 style="margin:0 0 8px">Register Akun Baru</h4>
+            <label>Username</label>
+            <input id="reg_username" placeholder="cth: diva123" autocomplete="username">
+            <label>Password</label>
+            <input id="reg_password" type="password" placeholder="minimal 4 karakter" autocomplete="new-password">
+            <label>Role</label>
+            <select id="reg_role"><option value="user">User</option><option value="admin">Admin</option></select>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="btnRegister">Register</button>
+              <button id="btnClearReg" class="ghost">Clear</button>
+            </div>
+            <div class="small" style="margin-top:10px; text-align:center">
+                Sudah punya akun? <a href="#" id="showLogin">Login di sini</a>
+            </div>
+        </div>
+
+    </div>
+  </div>
+
+
+  <div id="mainContent" style="display:none">
+    
+    <div class="card" id="topCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <div id="welcomeTitle"><strong>Halo, User/Admin</strong></div>
+          <div class="small">Selamat datang kembali!</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btnLogout" class="ghost">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+
+      <div class="col">
+        <div id="userArea" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="margin:0 0 4px">Daftar Produk</h3>
+              <div class="small">Gunakan pencarian, sort atau klik detail.</div>
+            </div>
+            <div class="small">Role: <strong id="currentRole">-</strong></div>
+          </div>
+
+          <div style="margin-top:12px" class="search-row">
+            <input id="searchInput" placeholder="Cari produk (nama)..." />
+            <select id="sortSel">
+              <option value="default">Urutkan</option>
+              <option value="price_asc">Harga: Terendah</option>
+              <option value="price_desc">Harga: Tertinggi</option>
+              <option value="stock_desc">Stok: Banyak</option>
+            </select>
+          </div>
+
+          <div id="productsGrid" class="grid" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="col side">
+
+        <div id="cartBox" class="card" style="display:none">
+          <h4 style="margin:0 0 8px">Keranjang</h4>
+          <div id="cartList" style="max-height:260px; overflow:auto"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="small">Total:</div>
+            <div style="font-weight:700" id="cartTotal">Rp 0</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label>Pilih Metode Pembayaran</label>
+            <select id="paymentMethod">
+              <option value="COD">COD (Bayar di tempat)</option>
+              <option value="Transfer">Transfer Bank</option>
+              <option value="E-Wallet">E-Wallet (OVO/DANA/GOPAY)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="btnCheckout">Checkout</button>
+            <button id="btnClearCart" class="ghost">Kosongkan</button>
+          </div>
+        </div>
+
+        <div id="adminPanel" class="card" style="display:none">
+          <h4 style="margin:0 0 8px">Panel Admin</h4>
+          <div style="display:flex; gap:8px">
+            <input id="admin_new_name" placeholder="Nama produk">
+            <input id="admin_new_price" placeholder="Harga (angka)" style="width:120px">
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <input id="admin_new_stock" placeholder="Stok (angka)" style="width:120px">
+            <button id="btnAdminAdd">Tambah</button>
+            <button id="btnReloadProducts" class="ghost">Reset ke default</button>
+          </div>
+
+          <h5 style="margin-top:12px">Daftar Produk (Admin)</h5>
+          <div id="adminList" style="max-height:280px; overflow:auto"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card small">
+        <div style="font-size:14px; margin-bottom:6px"><strong>💡 Catatan Arsitektur:</strong> Aplikasi ini adalah **Monolitik** sederhana. Data disimpan di `localStorage` (bukan *database* server).</div>
+        <strong>Catatan Demo:</strong> Semua data (users, products, carts, orders) disimpan di localStorage browser.
+    </div>
+
+    <div class="card demo-features">
+      <h4>🔬 Demo Fitur JavaScript Tambahan (Looping, Closure, Array 2D, 3D)</h4>
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <div class="small"><strong>Closure Demo (Counter):</strong></div>
+          <div id="closure-output" style="margin-top:4px; font-weight:bold">Click button to start/increment</div>
+          <button id="btn-closure" style="margin-top:8px; padding:6px 10px; font-size:13px">Increment Counter</button>
+        </div>
+        <div class="col">
+          <div class="small"><strong>Array 2D (Tabel Stok):</strong></div>
+          <pre id="array2d-output" class="small" style="background:#f6f6f6; padding:8px; border-radius:6px; margin:4px 0 0; white-space:pre-wrap"></pre>
+        </div>
+        <div class="col">
+          <div class="small"><strong>Array 3D (Koordinat Produk di Gudang):</strong></div>
+          <pre id="array3d-output" class="small" style="background:#f6f6f6; padding:8px; border-radius:6px; margin:4px 0 0; white-space:pre-wrap"></pre>
+        </div>
+      </div>
+    </div>
+  </div> </div>
+
+<script>
+/* ===============================
+    Logika Aplikasi Toko Herbal (Single File)
+    =============================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ---------- Storage keys ---------- */
+  const KEY_USERS = 'demo_users';
+  const KEY_PRODUCTS = 'demo_products';
+  const KEY_CARTS = 'demo_carts';
+  const KEY_ORDERS = 'demo_orders';
+  const KEY_SESSION = 'demo_session'; 
+
+  const $ = id => document.getElementById(id);
+  const formatRupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+  /* ---------- Load/Init data ---------- */
+  let users = JSON.parse(localStorage.getItem(KEY_USERS) || '[]');
+  let products = JSON.parse(localStorage.getItem(KEY_PRODUCTS) || 'null');
+  let cartsAll = JSON.parse(localStorage.getItem(KEY_CARTS) || '{}');
+  let ordersAll = JSON.parse(localStorage.getItem(KEY_ORDERS) || '{}');
+  let session = localStorage.getItem(KEY_SESSION) || null; 
+
+  function initProductsDefault(){
+    const baseNames = [
+        "Madu Hutan Murni", "Kapsul Jahe Merah", "Teh Daun Sirsak", "Ekstrak Kunyit Premium", 
+        "Minyak Kelapa Virgin", "Serbuk Temulawak", "Kapsul Pegagan", "Cuka Apel Organik",
+        "Beras Merah Herbal", "Ramuan Sambiloto", "Jamu Kunir Asem", "Bubuk Spirulina",
+        "Madu Propolis", "Kapsul Habbatussauda", "Teh Rosella", "Ekstrak Bawang Putih",
+        "Minyak Zaitun", "Serbuk Lidah Buaya", "Kapsul Ginseng", "Ramuan Kayu Manis",
+        "Jamu Beras Kencur", "Biji Chia Organik", "Madu Hitam Pahit", "Kapsul Daun Kelor",
+        "Teh Hijau Herbal", "Ekstrak Buah Merah", "Minyak Kayu Putih", "Serbuk Jati Belanda",
+        "Kapsul Sidaguri", "Ramuan Secang", "Jamu Pahitan", "Bubuk Moringa",
+        "Madu Kurma", "Kapsul Temu Mangga", "Teh Jati Cina", "Ekstrak Daun Alpukat",
+        "Minyak Argan", "Serbuk Bunga Telang", "Kapsul Purwoceng", "Ramuan Adas",
+        "Jamu Galian Singset", "Kopi Herbal", "Madu Trigona", "Kapsul Pasak Bumi",
+        "Teh Mint", "Ekstrak Mengkudu", "Minyak Cengkeh", "Serbuk Kedelai",
+        "Kapsul Meniran", "Ramuan Kapulaga"
+    ];
+    
+    // Total 150 produk (mengulang dan mengombinasikan nama dasar)
+    const arr = Array.from({length:150}, (_,i)=>{
+      const baseIndex = i % baseNames.length;
+      const variation = Math.floor(i / baseNames.length) > 0 ? ` (${Math.floor(i / baseNames.length) + 1})` : '';
+      return {
+        id: i+1,
+        name: baseNames[baseIndex] + variation,
+        price: Math.round((i+1)*1000 + (Math.random()*4000)),
+        stock: 50 + Math.floor(Math.random()*15),
+        desc: `Suplemen kesehatan dari bahan alami ${baseNames[baseIndex].split(' (')[0]}.`
+      };
+    });
+    return arr;
+  }
+
+  if(!products){
+    products = initProductsDefault();
+    localStorage.setItem(KEY_PRODUCTS, JSON.stringify(products));
+  }
+
+  /* ---------- UI references ---------- */
+  const authContainer = $('authContainer');
+  const loginForm = $('loginForm');
+  const registerForm = $('registerForm');
+  const showRegister = $('showRegister');
+  const showLogin = $('showLogin');
+  const mainContent = $('mainContent');
+
+  const btnRegister = $('btnRegister');
+  const btnClearReg = $('btnClearReg');
+  const reg_username = $('reg_username');
+  const reg_password = $('reg_password');
+  const reg_role = $('reg_role');
+
+  const btnLogin = $('btnLogin');
+  const btnLogout = $('btnLogout');
+  const btnClearLogin = $('btnClearLogin');
+  const login_username = $('login_username');
+  const login_password = $('login_password');
+
+  const userArea = $('userArea');
+  const adminPanel = $('adminPanel');
+  const productsGrid = $('productsGrid');
+  const searchInput = $('searchInput');
+  const sortSel = $('sortSel');
+  const currentRoleEl = $('currentRole');
+
+  const cartBox = $('cartBox');
+  const cartList = $('cartList');
+  const cartTotalEl = $('cartTotal');
+  const paymentMethod = $('paymentMethod');
+  const btnCheckout = $('btnCheckout');
+  const btnClearCart = $('btnClearCart');
+
+  const adminList = $('adminList');
+  const admin_new_name = $('admin_new_name');
+  const admin_new_price = $('admin_new_price');
+  const admin_new_stock = $('admin_new_stock');
+  const btnAdminAdd = $('btnAdminAdd');
+  const btnReloadProducts = $('btnReloadProducts');
+
+  const welcomeTitle = $('welcomeTitle');
+  
+  // Demo Feature References
+  const btnClosure = $('btn-closure');
+  const closureOutput = $('closure-output');
+  const array2dOutput = $('array2d-output');
+  const array3dOutput = $('array3d-output');
+
+  /* ---------- App state ---------- */
+  let currentUser = null; 
+  let cart = []; 
+
+  /* ---------- Storage helpers ---------- */
+  function saveUsers(){ localStorage.setItem(KEY_USERS, JSON.stringify(users)); }
+  function saveProducts(){ localStorage.setItem(KEY_PRODUCTS, JSON.stringify(products)); }
+  function saveCartsAll(){ localStorage.setItem(KEY_CARTS, JSON.stringify(cartsAll)); }
+  function saveOrdersAll(){ localStorage.setItem(KEY_ORDERS, JSON.stringify(ordersAll)); }
+  function saveSession(){ localStorage.setItem(KEY_SESSION, currentUser ? currentUser.username : ''); }
+  function clearSession(){ localStorage.removeItem(KEY_SESSION); }
+
+  function loadCartForCurrentUser(){
+    if(!currentUser) { cart = []; return; }
+    cart = cartsAll[currentUser.username] || [];
+  }
+  function persistCartForCurrentUser(){
+    if(!currentUser) return;
+    cartsAll[currentUser.username] = cart;
+    saveCartsAll();
+  }
+
+  /* ---------- Validation ---------- */
+  function validateUsername(u){
+    if(!u) { alert('Username tidak boleh kosong'); return false; }
+    if(/\s/.test(u)) { alert('Username tidak boleh mengandung spasi'); return false; }
+    return true;
+  }
+  function validatePassword(p){
+    if(!p) { alert('Password tidak boleh kosong'); return false; }
+    if(p.length < 4){ alert('Password minimal 4 karakter'); return false; }
+    return true;
+  }
+
+  /* ---------- Auth View Toggle ---------- */
+  showRegister.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginForm.style.display = 'none';
+    registerForm.style.display = 'block';
+  });
+
+  showLogin.addEventListener('click', (e) => {
+    e.preventDefault();
+    registerForm.style.display = 'none';
+    loginForm.style.display = 'block';
+  });
+
+  /* ---------- Auth: Register ---------- */
+  btnClearReg.addEventListener('click', ()=> { 
+      reg_username.value=''; 
+      reg_password.value=''; 
+      reg_role.value='user'; 
+  });
+
+  btnRegister.addEventListener('click', ()=>{
+    const u = reg_username.value.trim();
+    const p = reg_password.value.trim();
+    const r = reg_role.value;
+    
+    if(!validateUsername(u) || !validatePassword(p)) return;
+    
+    if(users.some(x => x.username === u)){ 
+        alert('Username sudah terdaftar'); 
+        return; 
+    }
+    
+    users.push({ username: u, password: p, role: r });
+    saveUsers();
+    
+    alert('Registrasi berhasil. Silakan login.');
+    showLogin.click(); 
+    login_username.value = u;
+    login_password.value = p;
+  });
+
+
+  /* ---------- Auth: Login/Logout ---------- */
+  
+  btnClearLogin.addEventListener('click', ()=> { login_username.value=''; login_password.value=''; });
+
+  btnLogin.addEventListener('click', ()=>{
+    const u = login_username.value.trim();
+    const p = login_password.value.trim();
+    if(!validateUsername(u) || !validatePassword(p)) return;
+    const acc = users.find(x => x.username === u && x.password === p);
+    if(!acc){ alert('Akun tidak ditemukan atau password salah'); return; }
+    
+    performLogin(acc);
+  });
+
+  btnLogout.addEventListener('click', ()=>{
+    if(!confirm('Yakin ingin logout?')) return;
+    currentUser = null;
+    cart = [];
+    persistCartForCurrentUser();
+    clearSession();
+    window.location.reload(); 
+  });
+  
+  function performLogin(account){
+    currentUser = account;
+    saveSession();
+    welcomeTitle.innerHTML = `<strong>Halo, ${currentUser.username}</strong>`;
+    authContainer.style.display = 'none';
+    mainContent.style.display = 'block';
+    
+    loadCartForCurrentUser();
+    renderCart();
+    if(currentUser.role === 'admin') showAdmin();
+    else showUser();
+  }
+
+  function autoLogin(){
+    if(session){
+      const acc = users.find(x => x.username === session);
+      if(acc){
+        performLogin(acc);
+        return true;
+      } else {
+        clearSession(); 
+      }
+    }
+    authContainer.style.display = 'flex';
+    mainContent.style.display = 'none';
+    currentProductsView = products.slice();
+    applySortAndRender(); 
+    renderArray2D(); 
+    renderArray3D();
+    return false;
+  }
+  
+  /* ---------- Products render / search / sort ---------- */
+  let currentProductsView = [...products]; 
+
+  function renderProducts(list){
+    if(!list) list = currentProductsView;
+    productsGrid.innerHTML = list.map(p => `
+      <div class="product-card">
+        <div>
+          <div class="tag small">#${p.id}</div>
+          <h4>${p.name}</h4>
+          <div class="muted">${formatRupiah(p.price)}</div>
+          <div class="small">Stok: <strong>${p.stock}</strong></div>
+          <div class="small" style="margin-top:6px">${p.desc || ''}</div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button ${p.stock<=0 || !currentUser ? 'disabled style="background:#999"' : ''} onclick="${!currentUser ? 'alert(\'Silakan Login untuk membeli.\')' : 'addToCartById('+p.id+')'}">${!currentUser ? 'Login untuk Beli' : 'Tambah ke Keranjang'}</button>
+          <button class="ghost" onclick="viewProduct(${p.id})">Detail</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.viewProduct = function(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return alert('Produk tidak ditemukan');
+    alert(`${p.name}\nHarga: ${formatRupiah(p.price)}\nStok: ${p.stock}\n\n${p.desc || ''}`);
+  }
+
+  searchInput.addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase().trim();
+    currentProductsView = products.filter(p => p.name.toLowerCase().includes(q));
+    applySortAndRender();
+  });
+
+  sortSel.addEventListener('change', applySortAndRender);
+
+  function applySortAndRender(){
+    const s = sortSel.value;
+    let list = [...currentProductsView];
+    if(s === 'price_asc') list.sort((a,b)=>a.price-b.price);
+    else if(s === 'price_desc') list.sort((a,b)=>b.price-a.price);
+    else if(s === 'stock_desc') list.sort((a,b)=>b.stock-a.stock);
+    renderProducts(list);
+  }
+
+  /* ---------- Cart & Checkout ---------- */
+  window.addToCartById = function(id){
+    if(!currentUser){ alert('Silakan login sebagai user untuk menambahkan ke keranjang.'); return; }
+    const pi = products.findIndex(x=>x.id===id);
+    if(pi === -1) return alert('Produk tidak ditemukan');
+    if(products[pi].stock <= 0) return alert('Stok habis');
+    const ci = cart.find(x=>x.id===id);
+    if(ci) {
+      if(products[pi].stock <= 0) return alert('Stok tidak cukup');
+      ci.qty += 1;
+    } else {
+      cart.push({ id, qty: 1 });
+    }
+    products[pi].stock -= 1;
+    saveProducts();
+    persistCartForCurrentUser();
+    renderCart();
+    applySortAndRender();
+  }
+
+  function renderCart(){
+    cartList.innerHTML = '';
+    if(!currentUser){ cartList.innerHTML = '<div class="small">Silakan login untuk menggunakan keranjang</div>'; cartTotalEl.textContent = formatRupiah(0); return; }
+    if(cart.length === 0){ cartList.innerHTML = '<div class="small">Keranjang kosong</div>'; cartTotalEl.textContent = formatRupiah(0); return; }
+    let total = 0;
+    cart.forEach((ci, idx) => {
+      const p = products.find(x=>x.id===ci.id);
+      const sub = (p ? p.price * ci.qty : 0);
+      total += sub;
+      cartList.innerHTML += `
+        <div class="cart-item">
+          <div style="flex:1">
+            <div><strong>${p ? p.name : 'Produk hilang'}</strong></div>
+            <div class="small">${formatRupiah(p ? p.price : 0)} x ${ci.qty} = ${formatRupiah(sub)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="ghost" onclick="changeQty(${idx}, -1)">-</button>
+              <div style="padding:6px 8px;border:1px solid #eee;border-radius:6px">${ci.qty}</div>
+              <button class="ghost" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+            <button class="ghost" onclick="removeCartItem(${idx})" style="background:#ffe7e7;color:#8b0000">Hapus</button>
+          </div>
+        </div>
+      `;
+    });
+    cartTotalEl.textContent = formatRupiah(total);
+  }
+
+  window.changeQty = function(cartIndex, delta){
+    const ci = cart[cartIndex];
+    if(!ci) return;
+    const p = products.find(x=>x.id===ci.id);
+    if(!p) return;
+    if(delta > 0){
+      if(p.stock <= 0) return alert('Stok tidak cukup');
+      ci.qty += 1;
+      p.stock -= 1;
+    } else {
+      if(ci.qty <= 1){
+        p.stock += ci.qty;
+        cart.splice(cartIndex, 1);
+      } else {
+        ci.qty -= 1;
+        p.stock += 1;
+      }
+    }
+    saveProducts();
+    persistCartForCurrentUser();
+    renderCart();
+    applySortAndRender();
+  }
+
+  window.removeCartItem = function(index){
+    const ci = cart[index];
+    if(!ci) return;
+    const p = products.find(x=>x.id===ci.id);
+    if(p) p.stock += ci.qty;
+    cart.splice(index,1);
+    saveProducts();
+    persistCartForCurrentUser();
+    renderCart();
+    applySortAndRender();
+  }
+
+  btnClearCart.addEventListener('click', ()=>{
+    if(!currentUser) return;
+    if(!confirm('Kosongkan keranjang?')) return;
+    cart.forEach(ci => {
+      const p = products.find(x=>x.id===ci.id);
+      if(p) p.stock += ci.qty;
+    });
+    cart = [];
+    saveProducts();
+    persistCartForCurrentUser();
+    renderCart();
+    applySortAndRender();
+  });
+
+  btnCheckout.addEventListener('click', ()=>{
+    if(!currentUser) return alert('Silakan login terlebih dahulu');
+    if(cart.length === 0) return alert('Keranjang kosong');
+    const method = paymentMethod.value;
+    const total = cart.reduce((s,ci)=>{
+      const p = products.find(x=>x.id===ci.id);
+      return s + (p ? p.price * ci.qty : 0);
+    }, 0);
+    
+    const order = {
+      id: 'ORD'+Date.now(),
+      user: currentUser.username,
+      items: JSON.parse(JSON.stringify(cart)),
+      total,
+      method,
+      date: new Date().toISOString()
+    };
+    ordersAll[currentUser.username] = ordersAll[currentUser.username] || [];
+    ordersAll[currentUser.username].push(order);
+    saveOrdersAll();
+    
+    cart = [];
+    persistCartForCurrentUser();
+    renderCart();
+    alert(`Pembayaran berhasil!\nMetode: ${method}\nTotal: ${formatRupiah(total)}\nID Pesanan: ${order.id}`);
+  });
+
+  /* ---------- Admin ---------- */
+  btnAdminAdd.addEventListener('click', ()=>{
+    const name = admin_new_name.value.trim();
+    const price = Number(admin_new_price.value);
+    const stock = Number(admin_new_stock.value);
+    if(!name || isNaN(price) || isNaN(stock)) return alert('Isi nama, harga (angka), stok (angka)');
+    const nextId = products.length ? Math.max(...products.map(p=>p.id)) + 1 : 1;
+    products.push({ id: nextId, name, price, stock, desc: '' });
+    saveProducts();
+    admin_new_name.value = ''; admin_new_price.value=''; admin_new_stock.value='';
+    renderAdmin();
+    applySortAndRender();
+  });
+
+  btnReloadProducts.addEventListener('click', ()=>{
+    if(!confirm('Reset daftar produk ke default? (menghapus perubahan produk)')) return;
+    products = initProductsDefault();
+    saveProducts();
+    renderAdmin();
+    applySortAndRender();
+  });
+
+  function renderAdmin(){
+    adminList.innerHTML = products.map(p => `
+      <div class="admin-row">
+        <div>
+          <strong>${p.name}</strong><div class="small">ID: ${p.id} — ${formatRupiah(p.price)} — Stok: ${p.stock}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="" onclick="adminEdit(${p.id})">Edit</button>
+          <button class="ghost" onclick="adminDelete(${p.id})" style="background:#ffe7e7;color:#8b0000">Hapus</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.adminEdit = function(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return;
+    const name = prompt('Nama produk:', p.name);
+    if(name === null) return;
+    const price = prompt('Harga (angka):', p.price);
+    if(price === null) return;
+    const stock = prompt('Stok (angka):', p.stock);
+    if(stock === null) return;
+    p.name = String(name).trim() || p.name;
+    p.price = Number(price) || p.price;
+    p.stock = Number(stock) || p.stock;
+    saveProducts();
+    renderAdmin();
+    applySortAndRender();
+  }
+
+  window.adminDelete = function(id){
+    if(!confirm('Hapus produk ini?')) return;
+    products = products.filter(x=>x.id !== id);
+    saveProducts();
+    renderAdmin();
+    applySortAndRender();
+  }
+
+  /* ---------- Show user/admin pages ---------- */
+  function showUser(){
+    userArea.style.display = 'block';
+    adminPanel.style.display = 'none';
+    cartBox.style.display = 'block';
+    currentRoleEl.textContent = currentUser ? currentUser.role : '-';
+    currentProductsView = products.slice();
+    applySortAndRender();
+  }
+
+  function showAdmin(){
+    userArea.style.display = 'block'; 
+    adminPanel.style.display = 'block';
+    cartBox.style.display = 'none';
+    currentRoleEl.textContent = currentUser ? currentUser.role : '-';
+    renderAdmin();
+    currentProductsView = products.slice();
+    applySortAndRender();
+  }
+
+  /* ----------------------------------------------------
+     DEMO FITUR TAMBAHAN (Closure, Array 2D, 3D)
+     ---------------------------------------------------- */
+
+  function createCounter(initialValue = 0) {
+      let count = initialValue; 
+      return function() {
+          count++;
+          return count;
+      };
+  }
+
+  const counter = createCounter(0);
+
+  if(btnClosure){
+    btnClosure.addEventListener('click', () => {
+      const currentCount = counter(); 
+      closureOutput.textContent = `Counter: ${currentCount}`;
+      console.log('Closure Counter:', currentCount);
+    });
+  }
+  
+  function renderArray2D() {
+      if(!array2dOutput) return;
+      const stockTable = [
+          ['Nama', 'ID', 'Stok', 'Harga'],
+          ...products.slice(0, 5).map(p => [p.name.substring(0, 20) + '...', p.id, p.stock, formatRupiah(p.price)])
+      ];
+
+      let output = 'Stok 5 Produk Teratas:\n';
+      for (let i = 0; i < stockTable.length; i++) {
+          let row = '';
+          for (let j = 0; j < stockTable[i].length; j++) {
+              row += String(stockTable[i][j]).padEnd(25) + ' | ';
+          }
+          output += row.trim() + '\n';
+          if (i === 0) output += '-'.repeat(80) + '\n';
+      }
+      array2dOutput.textContent = output;
+  }
+
+  function renderArray3D() {
+      if(!array3dOutput) return;
+      const warehouse = [
+          [
+              [products[0]?.id || 0, products[1]?.id || 0, products[2]?.id || 0, products[3]?.id || 0],
+              [products[4]?.id || 0, products[5]?.id || 0, products[6]?.id || 0, products[7]?.id || 0],
+              [products[8]?.id || 0, products[9]?.id || 0, products[10]?.id || 0, products[11]?.id || 0]
+          ],
+          [
+              [products[12]?.id || 0, products[13]?.id || 0, products[14]?.id || 0, products[15]?.id || 0],
+              [products[16]?.id || 0, products[17]?.id || 0, products[18]?.id || 0, products[19]?.id || 0],
+              [products[20]?.id || 0, products[21]?.id || 0, products[22]?.id || 0, products[23]?.id || 0]
+          ]
+      ];
+
+      let output = 'Lokasi Gudang Produk (ID Produk):\n';
+      for (let i = 0; i < warehouse.length; i++) {
+          output += `\nBlok ${i === 0 ? 'A' : 'B'}:\n`;
+          for (let j = 0; j < warehouse[i].length; j++) {
+              output += `  Rak ${j + 1}: [ `;
+              for (let k = 0; k < warehouse[i][j].length; k++) {
+                  output += `${String(warehouse[i][j][k]).padStart(3, ' ')}`;
+                  if (k < warehouse[i][j].length - 1) output += ', ';
+              }
+              output += ' ]\n';
+          }
+      }
+      array3dOutput.textContent = output;
+  }
+  
+  /* ---------- Inisialisasi on load ---------- */
+  autoLogin();
+
+  window._dbg = {
+    users, products, cartsAll, ordersAll
+  };
+
+}); // DOMContentLoaded end
+<div class="card small" style="margin-top: 20px;">
+    <h4>Link Penting:</h4>
+    <ul>
+        <li><a href="https://www.google.com" target="_blank" rel="noopener noreferrer">Kunjungi Website Google</a></li>
+        <li><a href="mailto:kontak@tokoherbal.com">Hubungi Kami via Email</a></li>
+        <li><a href="tel:+628123456789">Telepon Customer Service</a></li>
+    </ul>
+    <div style="margin-top: 10px;">
+        Kembali ke Login: <a href="#authBox">Klik di sini</a>
+    </div>
+</div>
+</script>
+</body>
+</html>
+
